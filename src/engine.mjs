@@ -549,9 +549,21 @@ export class LocalImmaculateEngine {
     const priorEntry = this.seenPrompts.get(promptHash);
     const alreadyDone = Boolean(priorEntry);
 
+    // A cost must be a finite number >= 0 (a numeric string still reads as its number; an absent cost is 0). Any
+    // other cost is refused, not sorted: NaN compares as neither cheaper nor dearer, so a non-numeric cost listed first
+    // was taken as cheapest, and a negative cost always won. The cheapest-capable guarantee holds exactly for finite,
+    // non-negative costs, and the hosted endpoint already refuses the rest.
+    const costOf = (value, field, idx) => {
+      const n = Number(value ?? 0);
+      if (!Number.isFinite(n) || n < 0) {
+        throw new Error(`candidates[${idx}].${field} must be a finite number >= 0.`);
+      }
+      return n;
+    };
     const normalized = candidates.map((c, idx) => {
-      const promptCost = Number(c.cost_per_1k_prompt_usd ?? 0);
-      const completionCost = Number(c.cost_per_1k_completion_usd ?? 0);
+      if (!c || typeof c !== 'object') throw new Error(`candidates[${idx}] must be an object.`);
+      const promptCost = costOf(c.cost_per_1k_prompt_usd, 'cost_per_1k_prompt_usd', idx);
+      const completionCost = costOf(c.cost_per_1k_completion_usd, 'cost_per_1k_completion_usd', idx);
       const totalUnitCost = Number((promptCost + completionCost).toFixed(6));
       const caps = Array.isArray(c.capabilities) ? c.capabilities : [];
       const hasAllRequired = required_capabilities.every((reqCap) => caps.includes(reqCap));
