@@ -43,6 +43,34 @@ test('the request becomes sixteen content-free numbers, and nothing of its text 
   assert.equal(plain.selected.id, 'fast-mini');
 });
 
+test('a cost that is not a finite number >= 0 is refused, never taken as cheapest', () => {
+  const engine = new LocalImmaculateEngine();
+  const dear = { id: 'dear', cost_per_1k_prompt_usd: 1, cost_per_1k_completion_usd: 1 };
+  // Before: a non-numeric cost listed first became NaN and was picked; a negative cost always won.
+  for (const bad of ['free', Number.NaN, -0.5, Number.POSITIVE_INFINITY, {}]) {
+    assert.throws(
+      () => engine.classifyAndRoute({ prompt: 'Say hello', candidates: [{ id: 'odd', cost_per_1k_prompt_usd: bad }, dear], record: false }),
+      /candidates\[0\]\.cost_per_1k_prompt_usd must be a finite number >= 0/,
+      String(bad),
+    );
+    assert.throws(
+      () => engine.classifyAndRoute({ prompt: 'Say hello', candidates: [dear, { id: 'odd', cost_per_1k_completion_usd: bad }], record: false }),
+      /candidates\[1\]\.cost_per_1k_completion_usd must be a finite number >= 0/,
+      String(bad),
+    );
+  }
+  assert.throws(() => engine.classifyAndRoute({ prompt: 'Say hello', candidates: [null, dear], record: false }), /candidates\[0\] must be an object/);
+  // Valid costs route as before: numeric strings read as their numbers, an absent cost is 0, the cheapest capable wins.
+  const out = engine.classifyAndRoute({
+    prompt: 'Say hello',
+    candidates: [dear, { id: 'string-cost', cost_per_1k_prompt_usd: '0.25' }, { id: 'no-cost' }],
+    record: false,
+  });
+  assert.equal(out.selected.id, 'no-cost');
+  const out2 = engine.classifyAndRoute({ prompt: 'Say hello', candidates: [dear, { id: 'string-cost', cost_per_1k_prompt_usd: '0.25' }], record: false });
+  assert.equal(out2.selected.id, 'string-cost');
+});
+
 test('with no evidence the stated complexity prior answers, against the cost threshold', () => {
   const engine = new LocalImmaculateEngine();
   const high = engine.classifyAndRoute({ prompt: 'Security audit of a distributed authorization chain', candidates, escalation: { cost_threshold: 0.7 }, record: false });
