@@ -17,6 +17,20 @@ It executes **100% locally and offline** using Node.js built-in `node:crypto` (E
 - **Published Benchmarks (SHA-256 verifiable):** https://aura-genesis.org/benchmarks/immaculate/
 - **Live Service Status:** https://aura-genesis.org/status/
 
+## Authentication and licence
+
+Two ways to run Immaculate, with different authentication. Directories sometimes list one as the other.
+
+| | Local engine (`stdio` or Docker, this repository) | Hosted server (`https://aura-genesis.org/api/v1/mcp`) |
+| --- | --- | --- |
+| **Authentication** | None. It runs on your own machine, offline. | **Required for every tool call.** Send the `X-Arobi-Tenant-Key` header, or `Authorization: Bearer <key>`. A workspace key is free and starts with 110 credits: [aura-genesis.org/immaculate/mcp](https://aura-genesis.org/immaculate/mcp/). |
+| **What answers without a key** | Everything, because it is local. | Only the MCP handshake: `initialize` and `tools/list`, so clients and directories can see the tools. A `tools/call` without a valid key is refused with JSON-RPC error `-32001` ("A tenant API key is required to call Arobi tools."). |
+| **Registry metadata** | `package.json`: `@arobi/immaculate-mcp` | The [Official MCP Registry](https://registry.modelcontextprotocol.io/) entry `io.github.Arobi-Technology-Alliance-Lab/immaculate` (`server.json`) declares the header as required and secret. |
+
+Being able to list the tools without a key is discovery, not open access. Tool calls are authenticated and metered per workspace.
+
+**Licence:** the [Arobi Proprietary License](LICENSE) (`SPDX-License-Identifier: LicenseRef-Arobi-Proprietary`). It is not an open-source licence, so GitHub and some directories show it as "Other" or "unrecognized". `package.json` says `SEE LICENSE IN LICENSE`, npm's form for a custom licence.
+
 ---
 
 ## Included Tools & Surface Matrix (Local Engine vs. Hosted Cloud Connector)
