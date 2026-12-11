@@ -31,6 +31,8 @@ Being able to list the tools without a key is discovery, not open access. Tool c
 
 **Licence:** the [Arobi Proprietary License](LICENSE) (`SPDX-License-Identifier: LicenseRef-Arobi-Proprietary`). It is not an open-source licence, so GitHub and some directories show it as "Other" or "unrecognized". `package.json` says `SEE LICENSE IN LICENSE`, npm's form for a custom licence.
 
+**Install guide:** [docs/INSTALL.md](docs/INSTALL.md) - setup examples for Claude Code, Cursor, VS Code and other MCP clients, with the tenant-key header in every example. Authentication behavior, verified: [docs/AUTH-TEST-TRANSCRIPT.md](docs/AUTH-TEST-TRANSCRIPT.md).
+
 ---
 
 ## Included Tools & Surface Matrix (Local Engine vs. Hosted Cloud Connector)
